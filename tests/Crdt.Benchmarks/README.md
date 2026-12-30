@@ -6,14 +6,14 @@ how fast does the state converge (every replica equal)? Mutate/merge/serialize m
 Run the full convergence matrix from `tests\Crdt.Benchmarks`:
 
 ```pwsh
-dotnet run -c Release --filter '*Convergence*'
+dotnet run -c Release -f net10.0 -- --filter '*Convergence*'
 ```
 
 Run a subset by BenchmarkDotNet filter:
 
 ```pwsh
-dotnet run -c Release --filter '*Counter*'
-dotnet run -c Release --filter '*Converge_GCounter*' --job dry
+dotnet run -c Release -f net10.0 -- --filter '*Counter*'
+dotnet run -c Release -f net10.0 -- --filter '*Converge_GCounter*' --job dry
 ```
 
 Convergence benchmarks vary replica count (`ReplicaCount` = 3, 10, 50), changed replica fraction (`ChangedFraction`

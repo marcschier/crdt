@@ -8,34 +8,35 @@
   <!-- Build / tooling (all projects) -->
   <ItemGroup>
     <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
-    <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
-    <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.0.1" />
+    <PackageVersion Include="Roslynator.Analyzers" Version="5.1.1" />
+    <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.1.1" />
   </ItemGroup>
 
   <!-- netstandard polyfills (library only) -->
   <ItemGroup>
     <PackageVersion Include="PolySharp" Version="1.17.1" />
     <PackageVersion Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
-    <PackageVersion Include="Microsoft.Bcl.TimeProvider" Version="10.0.15" />
-    <PackageVersion Include="System.Text.Json" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Bcl.TimeProvider" Version="10.0.16" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
     <PackageVersion Include="System.Memory" Version="4.6.3" />
     <PackageVersion Include="Microsoft.Bcl.HashCode" Version="6.0.0" />
-    <PackageVersion Include="System.Threading.Channels" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.15" />
+    <PackageVersion Include="System.Threading.Channels" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
     <PackageVersion Include="System.Threading.Tasks.Extensions" Version="4.6.3" />
   </ItemGroup>
 
   <!-- Raft consensus -->
   <!-- Raft consensus (marcschier/raft-cs). -->
   <ItemGroup>
-    <PackageVersion Include="RaftCs" Version="1.1.6" />
-    <PackageVersion Include="RaftCs.Transport" Version="1.1.6" />
+    <PackageVersion Include="RaftCs" Version="1.2.0" />
+    <PackageVersion Include="RaftCs.Transport" Version="1.2.0" />
   </ItemGroup>
 
   <!-- Test stack -->
   <ItemGroup>
-    <PackageVersion Include="TUnit" Version="1.85.7" />
-    <PackageVersion Include="Rocks" Version="10.3.4" />
+    <PackageVersion Include="TUnit" Version="1.96.0" />
+    <PackageVersion Include="Rocks" Version="10.3.4" Condition="'$(TargetFramework)' == 'net10.0'" />
+    <PackageVersion Include="Rocks" Version="11.0.1" Condition="'$(TargetFramework)' == 'net11.0'" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
   </ItemGroup>
 
@@ -46,21 +47,21 @@
 
   <!-- Secure transport (DTLS) -->
   <ItemGroup>
-    <PackageVersion Include="DtlsSharp" Version="1.1.3" />
+    <PackageVersion Include="DtlsSharp" Version="1.2.0" />
   </ItemGroup>
 
   <!-- MQTT transport -->
   <ItemGroup>
-    <PackageVersion Include="Mqtt.Client" Version="1.1.7" />
+    <PackageVersion Include="Mqtt.Client" Version="1.2.0" />
   </ItemGroup>
 
   <!-- Scalability-protocols (nanomsg/NNG) transport -->
   <ItemGroup>
-    <PackageVersion Include="NanoMsgSharp" Version="1.1.5" />
+    <PackageVersion Include="NanoMsgSharp" Version="1.2.0" />
   </ItemGroup>
   <!-- PGM (RFC3208 multicast) transport -->
   <ItemGroup>
-    <PackageVersion Include="Pgm" Version="0.10.4" />
+    <PackageVersion Include="Pgm" Version="0.11.0" />
   </ItemGroup>
 
 </Project>

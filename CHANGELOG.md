@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.0
+
+- Add .NET 11 to all nine packages without removing .NET Standard 2.0/2.1 or
+  .NET 8, 9, or 10. Assembly identity and wire formats are unchanged.
+- Update RaftCs, DtlsSharp, NanoMsgSharp, and Mqtt.Client to 1.2.0 and Pgm to
+  0.11.0. Update the .NET compatibility packages to 10.0.16, including the
+  System.Text.Json security fix for GHSA-jhxf-6qff-p2jg.
+- Build with SDK 11.0.101 and run tests on .NET 8 through 11, including NativeAOT
+  on .NET 10 and 11. Update TUnit, Rocks, Roslynator, and the CI interop tooling.
+
 ## 1.2.2
 
 Dependency servicing update; public APIs, all five target frameworks, wire formats,

@@ -19,10 +19,10 @@ Every node then applies a local mutation and, because BUS dials in the backgroun
 This sample is fully self-contained — NanoMsgSharp is pure-managed, so no broker or native library is needed. From the repository root:
 
 ```shell
-dotnet run --project samples/Crdt.Samples.NanoMsg -c Release
+dotnet run --project samples/Crdt.Samples.NanoMsg -c Release -f net10.0
 ```
 
-(Requires the .NET 10 SDK; the sample targets `net10.0`.)
+(Requires the .NET 11 SDK. Select `net10.0` or `net11.0` for your installed runtime.)
 
 ### Expected output
 
@@ -38,7 +38,7 @@ The `Text` segment order is decided by the replicated sequence algorithm — it 
 This sample doubles as a Native AOT smoke test of the NanoMsg transport stack. Publish it as a native binary and run it:
 
 ```shell
-dotnet publish samples/Crdt.Samples.NanoMsg -c Release -r <rid> -p:AotSmoke=true
+dotnet publish samples/Crdt.Samples.NanoMsg -c Release -f net10.0 -r <rid> -p:AotSmoke=true
 ```
 
 Replace `<rid>` with your runtime identifier (for example `win-x64`, `linux-x64`, or `osx-arm64`), then run the produced executable from `bin/Release/net10.0/<rid>/publish/`. The `AotSmoke` switch turns on `PublishAot` for this project only, so it never propagates into the multi-targeted `Crdt` libraries (which would fail their `netstandard` targets).

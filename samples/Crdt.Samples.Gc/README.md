@@ -21,10 +21,10 @@ Consensus is deliberately pluggable. This sample uses `DeterministicLeaderConsen
 From the repository root:
 
 ```shell
-dotnet run --project samples/Crdt.Samples.Gc -c Release
+dotnet run --project samples/Crdt.Samples.Gc -c Release -f net10.0
 ```
 
-(Requires the .NET 10 SDK; the sample targets `net10.0`.)
+(Requires the .NET 11 SDK. The sample targets `net10.0` and `net11.0`; select the framework for your installed runtime.)
 
 ### Expected output shape
 
@@ -42,7 +42,7 @@ The visible RGA order is decided by the sequence CRDT's deterministic identity o
 This sample doubles as a Native AOT smoke test of the in-memory replication, consensus, and GC stack. Publish it as a native binary and run it:
 
 ```shell
-dotnet publish samples/Crdt.Samples.Gc -c Release -r <rid> -p:AotSmoke=true
+dotnet publish samples/Crdt.Samples.Gc -c Release -f net10.0 -r <rid> -p:AotSmoke=true
 ```
 
 Replace `<rid>` with your runtime identifier (for example `win-x64`, `linux-x64`, or `osx-arm64`). The `AotSmoke` switch turns on `PublishAot` for this project only, so it never propagates into the multi-targeted `Crdt` libraries.

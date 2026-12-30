@@ -19,10 +19,10 @@ Every node then applies a local mutation and calls `BroadcastStateAsync`. The en
 From the repository root:
 
 ```shell
-dotnet run --project samples/Crdt.Samples.Gossip -c Release
+dotnet run --project samples/Crdt.Samples.Gossip -c Release -f net10.0
 ```
 
-(Requires the .NET 10 SDK; the sample targets `net10.0`.)
+(Requires the .NET 11 SDK. The sample targets `net10.0` and `net11.0`; select the framework for your installed runtime.)
 
 ### Expected output
 
@@ -38,7 +38,7 @@ The `Text` segment order is decided by the replicated sequence algorithm — it 
 This sample doubles as a Native AOT smoke test of the transport stack. Publish it as a native binary and run it:
 
 ```shell
-dotnet publish samples/Crdt.Samples.Gossip -c Release -r <rid> -p:AotSmoke=true
+dotnet publish samples/Crdt.Samples.Gossip -c Release -f net10.0 -r <rid> -p:AotSmoke=true
 ```
 
 Replace `<rid>` with your runtime identifier (for example `win-x64`, `linux-x64`, or `osx-arm64`), then run the produced executable from `bin/Release/net10.0/<rid>/publish/`. The `AotSmoke` switch turns on `PublishAot` for this project only, so it never propagates into the multi-targeted `Crdt` library (which would fail its `netstandard2.1` target).
