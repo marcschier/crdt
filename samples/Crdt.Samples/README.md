@@ -22,10 +22,10 @@ Each family lives in its own file (`CounterSamples.cs`, `SetSamples.cs`, …). A
 From the repository root:
 
 ```shell
-dotnet run --project samples/Crdt.Samples -c Release
+dotnet run --project samples/Crdt.Samples -c Release -f net10.0
 ```
 
-(Requires the .NET 10 SDK; the sample targets `net10.0`.)
+(Requires the .NET 11 SDK. The sample targets `net10.0` and `net11.0`; select the framework for your installed runtime.)
 
 ### Expected output
 

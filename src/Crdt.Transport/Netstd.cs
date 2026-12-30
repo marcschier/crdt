@@ -78,6 +78,8 @@ internal static class NetstandardNetworkPolyfills
         return new ValueTask<int>(SocketTaskExtensions.SendToAsync(socket, segment, socketFlags, remoteEP));
     }
 
+    [SuppressMessage("Maintainability", "CA1517",
+        Justification = "The socket writes received bytes into the caller's buffer through the array segment.")]
     public static async ValueTask<SocketReceiveFromResult> ReceiveFromAsync(
         this Socket socket,
         Memory<byte> buffer,

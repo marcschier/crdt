@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
@@ -29,8 +29,8 @@
     <PackageReference Include="TUnit" />
   </ItemGroup>
 
-  <!-- Rocks 10 generates code that requires .NET 10, so reference it only there. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+  <!-- Rocks generates code that requires .NET 10 or later. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0' OR '$(TargetFramework)' == 'net11.0'">
     <PackageReference Include="Rocks" />
   </ItemGroup>
 

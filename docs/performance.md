@@ -38,7 +38,7 @@ dotnet publish tests/Crdt.Tests/Crdt.Tests.csproj -c Release -f net10.0 -r <rid>
 The repository includes a BenchmarkDotNet project under `tests/Crdt.Benchmarks` covering per-family merge, mutation, and binary/JSON serialization comparisons. Run it with:
 
 ```shell
-dotnet run -c Release --project tests/Crdt.Benchmarks
+dotnet run -c Release -f net10.0 --project tests/Crdt.Benchmarks
 ```
 
 Because BenchmarkDotNet spawns and instruments processes, the benchmark project runs under the JIT, not NativeAOT.

@@ -19,25 +19,25 @@ Every node then applies a local mutation and calls `BroadcastStateAsync`. The br
 This sample needs a reachable MQTT broker. The quickest way is a local [Eclipse Mosquitto](https://mosquitto.org/) in Docker:
 
 ```shell
-docker run -d --name crdt-mosquitto -p 1883:1883 eclipse-mosquitto:2.1.2-alpine \
+docker run -d --name crdt-mosquitto -p 1883:1883 eclipse-mosquitto:2.1.4-alpine \
   sh -c "printf 'listener 1883 0.0.0.0\nallow_anonymous true\n' > /mosquitto/config/mosquitto.conf && exec /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf"
 ```
 
 Then, from the repository root:
 
 ```shell
-dotnet run --project samples/Crdt.Samples.Mqtt -c Release
+dotnet run --project samples/Crdt.Samples.Mqtt -c Release -f net10.0
 ```
 
 By default the sample connects to `mqtt://localhost:1883`. Point it elsewhere with a CLI argument or the `CRDT_MQTT_BROKER` environment variable:
 
 ```shell
-dotnet run --project samples/Crdt.Samples.Mqtt -c Release -- mqtt://broker.example:1883
+dotnet run --project samples/Crdt.Samples.Mqtt -c Release -f net10.0 -- mqtt://broker.example:1883
 # or
-CRDT_MQTT_BROKER=broker.example:1883 dotnet run --project samples/Crdt.Samples.Mqtt -c Release
+CRDT_MQTT_BROKER=broker.example:1883 dotnet run --project samples/Crdt.Samples.Mqtt -c Release -f net10.0
 ```
 
-(Requires the .NET 10 SDK; the sample targets `net10.0`.)
+(Requires the .NET 11 SDK. Select `net10.0` or `net11.0` for your installed runtime.)
 
 ### Expected output
 
@@ -55,7 +55,7 @@ The `Text` segment order is decided by the replicated sequence algorithm — it 
 This sample doubles as a Native AOT smoke test of the MQTT transport stack. Publish it as a native binary and run it against a broker:
 
 ```shell
-dotnet publish samples/Crdt.Samples.Mqtt -c Release -r <rid> -p:AotSmoke=true
+dotnet publish samples/Crdt.Samples.Mqtt -c Release -f net10.0 -r <rid> -p:AotSmoke=true
 ```
 
 Replace `<rid>` with your runtime identifier (for example `win-x64`, `linux-x64`, or `osx-arm64`), then run the produced executable from `bin/Release/net10.0/<rid>/publish/`. The `AotSmoke` switch turns on `PublishAot` for this project only, so it never propagates into the multi-targeted `Crdt` libraries (which would fail their `netstandard` targets).

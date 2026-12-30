@@ -34,6 +34,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore Crdt.slnx
@@ -54,11 +55,13 @@ jobs:
         run: dotnet test Crdt.slnx -c Release --no-build
 
   aot-test:
-    name: aot test (${{ matrix.os }})
+    name: aot test (${{ matrix.os }}, ${{ matrix.framework }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+        framework: [ net10.0, net11.0 ]
         include:
           - os: ubuntu-latest
             rid: linux-x64
@@ -77,6 +80,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Install NativeAOT prerequisites (Linux)
         if: runner.os == 'Linux'
@@ -85,12 +89,12 @@ jobs:
       - name: Publish test suite as NativeAOT
         run: >
           dotnet publish tests/Crdt.Tests/Crdt.Tests.csproj
-          -c Release -f net10.0 -r ${{ matrix.rid }} -p:AotTest=true
+          -c Release -f ${{ matrix.framework }} -r ${{ matrix.rid }} -p:AotTest=true
 
       - name: Run native test binary
         shell: bash
         run: |
-          exe="tests/Crdt.Tests/bin/Release/net10.0/${{ matrix.rid }}/publish/Crdt.Tests"
+          exe="tests/Crdt.Tests/bin/Release/${{ matrix.framework }}/${{ matrix.rid }}/publish/Crdt.Tests"
           if [ "${{ runner.os }}" = "Windows" ]; then exe="${exe}.exe"; fi
           "$exe"
 
@@ -108,6 +112,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Test with coverage
         run: >
@@ -136,10 +141,11 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
 
       - name: Install Yjs harness dependencies
         working-directory: interop/yjs-harness
@@ -166,13 +172,14 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Start Mosquitto broker
         run: |
           printf 'listener 1883 0.0.0.0\nallow_anonymous true\n' > mosquitto.conf
           docker run -d --name mosquitto -p 1883:1883 \
             -v "$PWD/mosquitto.conf:/mosquitto/config/mosquitto.conf" \
-            eclipse-mosquitto:2.1.2-alpine
+            eclipse-mosquitto:2.1.4-alpine
           for i in $(seq 1 30); do
             if (exec 3<>/dev/tcp/localhost/1883) 2>/dev/null; then echo "broker ready"; break; fi
             sleep 1
@@ -183,14 +190,10 @@ jobs:
           CRDT_MQTT_BROKER: localhost:1883
         run: dotnet test tests/Crdt.Transport.Mqtt.Tests/Crdt.Transport.Mqtt.Tests.csproj -c Release
 
-  publish-github:
-    name: publish to GitHub Packages
+  pack:
+    name: pack and verify NuGet packages
     needs: [ build-test, aot-test, coverage, interop, mqtt ]
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -202,21 +205,43 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Pack
         run: |
-          dotnet pack src/Crdt/Crdt.csproj -c Release -o artifacts
-          dotnet pack src/Crdt.Transport/Crdt.Transport.csproj -c Release -o artifacts
-          dotnet pack src/Crdt.Transport.Dtls/Crdt.Transport.Dtls.csproj -c Release -o artifacts
-          dotnet pack src/Crdt.Transport.Mqtt/Crdt.Transport.Mqtt.csproj -c Release -o artifacts
-          dotnet pack src/Crdt.Transport.NanoMsg/Crdt.Transport.NanoMsg.csproj -c Release -o artifacts
-          dotnet pack src/Crdt.Transport.Pgm/Crdt.Transport.Pgm.csproj -c Release -o artifacts
-          dotnet pack src/Crdt.Consensus/Crdt.Consensus.csproj -c Release -o artifacts
-          dotnet pack src/Crdt.Consensus.Raft/Crdt.Consensus.Raft.csproj -c Release -o artifacts
-          dotnet pack src/Crdt.Gc/Crdt.Gc.csproj -c Release -o artifacts
+          for project in src/*/*.csproj; do
+            dotnet pack "$project" -c Release -o artifacts -p:PublicRelease=true
+          done
 
-      - name: List packages
-        run: ls -l artifacts
+      - name: Verify package inventory and framework assets
+        shell: pwsh
+        run: ./eng/check-packages.ps1 -PackageDirectory artifacts
+
+      - name: Stage verified release packages
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: release-packages
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+
+  publish-github:
+    name: publish to GitHub Packages
+    needs: pack
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: release-packages
+          path: artifacts
+
+      - uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: '11.0.x'
 
       - name: Push to GitHub Packages
         run: >
@@ -224,3 +249,22 @@ jobs:
           --source https://nuget.pkg.github.com/marcschier/index.json
           --api-key ${{ secrets.GITHUB_TOKEN }}
           --skip-duplicate
+
+      - name: Verify packages on GitHub Packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          auth="Authorization: Bearer ${GH_TOKEN}"
+          version="${GITHUB_REF_NAME#v}"
+          base=$(curl -fsSL -H "$auth" https://nuget.pkg.github.com/marcschier/index.json \
+            | jq -er '.resources[] | select(."@type"=="PackageBaseAddress/3.0.0") | ."@id"')
+          for file in artifacts/*.nupkg; do
+            id=${file##*/}
+            id=${id%."$version".nupkg}
+            id=${id,,}
+            curl -fsSL -H "$auth" --retry 5 --retry-all-errors --max-time 30 \
+              "${base%/}/$id/$version/$id.$version.nupkg" -o downloaded.nupkg
+            cmp "$file" downloaded.nupkg
+            echo "Verified $id $version on GitHub Packages"
+          done

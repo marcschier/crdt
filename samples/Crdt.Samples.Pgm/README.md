@@ -30,10 +30,10 @@ This sample is fully self-contained — the PGM transport uses a process-local i
 repository root:
 
 ```shell
-dotnet run --project samples/Crdt.Samples.Pgm -c Release
+dotnet run --project samples/Crdt.Samples.Pgm -c Release -f net10.0
 ```
 
-(Requires the .NET 10 SDK; the sample targets `net10.0`.)
+(Requires the .NET 11 SDK. Select `net10.0` or `net11.0` for your installed runtime.)
 
 ### Expected output
 
@@ -51,7 +51,7 @@ This sample doubles as a Native AOT smoke test of the PGM transport stack. Publi
 it:
 
 ```shell
-dotnet publish samples/Crdt.Samples.Pgm -c Release -r <rid> -p:AotSmoke=true
+dotnet publish samples/Crdt.Samples.Pgm -c Release -f net10.0 -r <rid> -p:AotSmoke=true
 ```
 
 Replace `<rid>` with your runtime identifier (for example `win-x64`, `linux-x64`, or `osx-arm64`), then run the
